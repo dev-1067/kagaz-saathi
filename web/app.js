@@ -11,10 +11,7 @@ const ICONS = {
 $$(".ico").forEach(e => e.innerHTML = `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[e.dataset.i]}</svg>`);
 $("#logo").innerHTML = LOGO + `<span>Kagaz Saathi</span>`; $("#tip-owl").innerHTML = mascot(46);
 
-/* ---------- theme, language, account menu */
-function setTheme(t) { document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; $$("#theme-seg button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); try { localStorage.setItem("kz-theme", t); } catch (e) { } }
-$$("#theme-seg button").forEach(b => b.onclick = () => setTheme(b.dataset.t));
-let st = "light"; try { st = localStorage.getItem("kz-theme") || "light"; } catch (e) { } setTheme(st);
+/* ---------- language, account menu (light/dark lives in theme.js) */
 function setLang(l, silent) { state.lang = l; $$("#lang-seg button").forEach(b => b.classList.toggle("on", b.dataset.l === l)); try { localStorage.setItem("kz-lang", l); } catch (e) { } if (!silent) { toast("Explanations will be in " + LANGS[l]); if (state.page === "learn") route(); } }
 $$("#lang-seg button").forEach(b => b.onclick = () => setLang(b.dataset.l));
 $("#who").onclick = e => { e.stopPropagation(); const o = !$("#menu").classList.contains("open"); $("#menu").classList.toggle("open", o); $("#who").setAttribute("aria-expanded", o); };
