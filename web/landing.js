@@ -22,11 +22,12 @@ async function demo(btn) {
 $("#demo-btn").onclick = e => demo(e.currentTarget); $("#demo-btn2").onclick = e => demo(e.currentTarget);
 
 fetch("/api/public/stats").then(r => r.json()).then(s => {
-  const pct = x => +(100 * x).toFixed(1);
+  const pct = x => Math.round(100 * x);
   $("#h-acc").textContent = pct(s.accuracy) + "%";
   const set = (id, v) => { const el = $(id); el.dataset.count = v; el.classList.remove("counted"); };
-  set("#p-acc", pct(s.accuracy)); set("#p-sg", pct(s.scam_vs_genuine)); set("#p-cls", s.classes);
+  set("#p-acc", pct(s.accuracy)); set("#p-sg", s.false_scam); set("#p-cls", s.classes);
   $("#p-n").textContent = `${s.test_size} unseen messages · trained on ${s.train_size.toLocaleString("en-IN")}`;
+  $("#p-fl").textContent = `${s.flagged} of ${s.scams} scams were flagged`;
   FX.bind();
 }).catch(() => { });
 

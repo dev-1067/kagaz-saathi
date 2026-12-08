@@ -27,7 +27,7 @@ def ok(m):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     ctx = browser.new_context(viewport={"width": 1440, "height": 900})
-    ctx.grant_permissions([])
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"])
     page = ctx.new_page()
     page.on("console", lambda m: m.type == "error" and "fonts.g" not in m.text and "tesseract" not in m.text.lower()
             and not (ALLOW["http"] and "Failed to load resource" in m.text) and errors.append(f"console: {m.text}"))
@@ -191,6 +191,65 @@ with sync_playwright() as p:
     page.goto(BASE + "/app#/learn")
     expect(page.locator("#view h3").first).to_contain_text("डिजिटल", timeout=10000)
     ok("scam guide in Hindi + example hand-off to the checker, helplines, model accuracy page")
+
+    # ---------------- scam X-ray, feedback, "I already paid"
+    page.locator("#lang-seg button[data-l='en']").click()
+    page.goto(BASE + "/app#/check")
+    page.locator("#smp .chip").nth(1).click()
+    expect(page.locator("#out .xm").first).to_be_visible(timeout=10000)
+    page.locator("#out .xm").first.click()
+    expect(page.locator("#out .reasons li.on")).to_have_count(1)
+    page.locator("#out .reasons li").nth(1).click()
+    expect(page.locator("#out .xm.on").first).to_be_visible()
+    page.locator("#out [data-fb='1']").click()
+    expect(page.locator("#out [data-fb='1']")).to_have_class(re.compile("on"))
+    page.goto(BASE + "/app#/accuracy")
+    expect(page.get_by_text("marked right")).to_be_visible(timeout=10000)
+    page.goto(BASE + "/app#/check")
+    page.locator("#smp .chip").nth(1).click()
+    page.locator("#out #paid").click(timeout=10000)
+    expect(page.locator("#r-story")).to_have_value(re.compile("received this message"), timeout=10000)
+    ok("X-ray highlights link to their reasons, feedback is saved, 'I already paid' carries the message over")
+
+    # ---------------- money already gone
+    page.locator("#rf button[type='submit']").click()
+    expect(page.locator("#r-doc")).to_be_hidden()
+    page.select_option("#r-method", "card")
+    expect(page.locator("#r-plan")).to_contain_text("Block the card")
+    page.fill("#r-amount", "15000"); page.fill("#r-bank", "State Bank of India"); page.fill("#r-to", "fraud@upi")
+    page.evaluate("document.querySelector('#r-when').value = new Date(Date.now() - 20*60000 - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)")
+    page.dispatch_event("#r-when", "change")
+    expect(page.locator("#r-clock")).to_contain_text("first hour")
+    page.locator(".plan input").first.check()
+    page.locator("#rf button[type='submit']").click()
+    expect(page.locator("#r-text")).to_have_value(re.compile(r"Rs 15,000"))
+    expect(page.locator("#r-text")).to_have_value(re.compile(r"fraud@upi"))
+    page.locator("#r-copy").click()
+    with page.expect_download() as dl:
+        page.locator("#r-dl").click()
+    assert dl.value.suggested_filename.endswith(".txt")
+    with page.expect_popup() as pop:
+        page.locator("#r-print").click()
+    pop.value.close()
+    assert page.locator(".sos a[href='tel:1930']").count() == 1
+    page.screenshot(path=str(SHOTS / "08_recover.png"))
+    ok("money-lost plan: validation, method changes the steps, first-hour clock, complaint copy/download/print")
+
+    # ---------------- practice drill: play all eight
+    page.goto(BASE + "/app#/drill")
+    for i in range(8):
+        expect(page.locator(".dr-top .pill")).to_have_text(f"Message {i + 1} of 8", timeout=10000)
+        if i == 0:
+            page.locator("#dr-say").click()
+        page.locator("[data-a='1']").click()
+        expect(page.locator(".dr-fb")).to_be_visible()
+        if i == 0:
+            page.screenshot(path=str(SHOTS / "09_practice.png"))
+        page.locator("#dr-next").click()
+    expect(page.locator(".dr-big")).to_have_text(re.compile(r"^\d/8$"))
+    page.locator("#dr-again").click()
+    expect(page.locator(".dr-top .pill")).to_have_text("Message 1 of 8", timeout=10000)
+    ok("practice drill: eight rounds with lessons, score screen, play again")
 
     # ---------------- settings: edit profile, theme toggle, language
     page.goto(BASE + "/app#/settings")

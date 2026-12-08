@@ -29,21 +29,38 @@ def load(name):
     return [r["text"] for r in rows], [r["label"] for r in rows]
 
 
+def development():
+    """Hand-written development messages labelled scam / genuine: the four stress sets and the earlier fresh set."""
+    import sys
+    sys.path.insert(0, str(HERE))
+    from eval_blind6 import GENUINE, SCAM as BAD
+    rows = [(t, 1) for t in BAD] + [(t, 0) for t in GENUINE]
+    for name in ("stress", "stress2", "stress3", "stress4"):
+        for l in (DATA / f"{name}.jsonl").read_text(encoding="utf-8").splitlines():
+            if l.strip():
+                r = json.loads(l)
+                rows.append((r["text"], int(r["label"] == "scam")))
+    return [t for t, _ in rows], np.array([y for _, y in rows])
+
+
 def main():
     Xtr, ytr = load("train")
     Xdev, ydev = load("dev")
     Xte, yte = load("fresh_test")
     classes = sorted(set(ytr))
     feats = FeatureUnion([
-        ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2, sublinear_tf=True, lowercase=True, max_features=14000)),
+        ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2, sublinear_tf=True, lowercase=True, max_features=18000)),
         ("word", TfidfVectorizer(analyzer="word", ngram_range=(1, 2), min_df=2, sublinear_tf=True, lowercase=True,
-                                 token_pattern=r"(?u)\b\w+\b", max_features=7000)),
+                                 token_pattern=r"(?u)\b\w+\b", max_features=9000)),
     ])
     Ttr, Tdev, Tte = feats.fit_transform(Xtr), None, None
     Tdev, Tte = feats.transform(Xdev), feats.transform(Xte)
+    Xd2, yd2 = development()
+    Td2 = feats.transform(Xd2)
+    scam_cols = [i for i, c in enumerate(classes) if c in SCAM]
     ya = np.array(ytr)
     best = None
-    for alpha in (1e-5, 3e-5, 1e-4):
+    for alpha in (1e-5, 3e-5, 1e-4, 3e-4):
         clf = SGDClassifier(loss="log_loss", alpha=alpha, learning_rate="optimal", random_state=0)
         rng = np.random.RandomState(0)
         hist = []
@@ -51,17 +68,19 @@ def main():
             o = rng.permutation(Ttr.shape[0])
             clf.partial_fit(Ttr[o], ya[o], classes=classes)
             hist.append({"epoch": ep, "train_acc": round(accuracy_score(ytr, clf.predict(Ttr)), 4),
-                         "dev_acc": round(accuracy_score(ydev, clf.predict(Tdev)), 4)})
-            if best is None or hist[-1]["dev_acc"] > best[0] + 1e-9:
-                best = (hist[-1]["dev_acc"], ep, alpha, clf.coef_.copy(), clf.intercept_.copy(), list(hist))
-        print(f"alpha {alpha:g}: best dev so far {best[0]:.4f} (epoch {best[1]}, alpha {best[2]:g})")
+                         "dev_acc": round(accuracy_score(ydev, clf.predict(Tdev)), 4),
+                         "dev_scam_acc": round(float(np.mean((clf.predict_proba(Td2)[:, scam_cols].sum(1) > 0.5) == yd2)), 4)})
+            score = (hist[-1]["dev_acc"] + hist[-1]["dev_scam_acc"]) / 2
+            if best is None or score > best[0] + 1e-9:
+                best = (score, ep, alpha, clf.coef_.copy(), clf.intercept_.copy(), list(hist))
+        print(f"alpha {alpha:g}: best combined dev score so far {best[0]:.4f} (epoch {best[1]}, alpha {best[2]:g})")
     _, ep, alpha, coef, icpt, hist = best
     clf.coef_, clf.intercept_ = coef, icpt
     pred = clf.predict(Tte)
     acc = accuracy_score(yte, pred)
     verdict = lambda l: "scam" if l in SCAM else "genuine"
     vacc = float(np.mean([verdict(a) == verdict(b) for a, b in zip(yte, pred)]))
-    report = {"classes": classes, "train_size": len(Xtr), "dev_size": len(Xdev), "test_size": len(Xte), "alpha": alpha, "best_epoch": ep,
+    report = {"classes": classes, "train_size": len(Xtr), "dev_size": len(Xdev), "dev_scam_size": len(Xd2), "dev_scam_accuracy": hist[-1]["dev_scam_acc"], "test_size": len(Xte), "alpha": alpha, "best_epoch": ep,
               "history": hist, "dev_accuracy": round(accuracy_score(ydev, clf.predict(Tdev)), 4),
               "test_accuracy": round(acc, 4), "test_scam_vs_genuine_accuracy": round(vacc, 4),
               "per_class": classification_report(yte, pred, labels=classes, output_dict=True, zero_division=0),

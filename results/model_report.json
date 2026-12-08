@@ -17,51 +17,24 @@
     "prize_lottery",
     "refund_fraud"
   ],
-  "train_size": 8246,
+  "train_size": 13378,
   "dev_size": 45,
+  "dev_scam_size": 154,
+  "dev_scam_accuracy": 0.9805,
   "test_size": 150,
-  "alpha": 0.0001,
-  "best_epoch": 7,
+  "alpha": 3e-05,
+  "best_epoch": 1,
   "history": [
     {
       "epoch": 1,
       "train_acc": 1.0,
-      "dev_acc": 0.8889
-    },
-    {
-      "epoch": 2,
-      "train_acc": 1.0,
-      "dev_acc": 0.8889
-    },
-    {
-      "epoch": 3,
-      "train_acc": 1.0,
-      "dev_acc": 0.8889
-    },
-    {
-      "epoch": 4,
-      "train_acc": 1.0,
-      "dev_acc": 0.8889
-    },
-    {
-      "epoch": 5,
-      "train_acc": 1.0,
-      "dev_acc": 0.8667
-    },
-    {
-      "epoch": 6,
-      "train_acc": 1.0,
-      "dev_acc": 0.8667
-    },
-    {
-      "epoch": 7,
-      "train_acc": 1.0,
-      "dev_acc": 0.9111
+      "dev_acc": 0.9333,
+      "dev_scam_acc": 0.9805
     }
   ],
-  "dev_accuracy": 0.9111,
-  "test_accuracy": 0.9933,
-  "test_scam_vs_genuine_accuracy": 0.9933,
+  "dev_accuracy": 0.9333,
+  "test_accuracy": 1.0,
+  "test_scam_vs_genuine_accuracy": 1.0,
   "per_class": {
     "bank_alert": {
       "precision": 1.0,
@@ -95,8 +68,8 @@
     },
     "general": {
       "precision": 1.0,
-      "recall": 0.9,
-      "f1-score": 0.9473684210526315,
+      "recall": 1.0,
+      "f1-score": 1.0,
       "support": 10.0
     },
     "govt_notice": {
@@ -159,17 +132,17 @@
       "f1-score": 1.0,
       "support": 10.0
     },
-    "accuracy": 0.9933333333333333,
+    "accuracy": 1.0,
     "macro avg": {
       "precision": 0.9375,
-      "recall": 0.93125,
-      "f1-score": 0.9342105263157895,
+      "recall": 0.9375,
+      "f1-score": 0.9375,
       "support": 150.0
     },
     "weighted avg": {
       "precision": 1.0,
-      "recall": 0.9933333333333333,
-      "f1-score": 0.9964912280701753,
+      "recall": 1.0,
+      "f1-score": 1.0,
       "support": 150.0
     }
   },
@@ -270,9 +243,9 @@
       0,
       0,
       0,
-      9,
+      10,
       0,
-      1,
+      0,
       0,
       0,
       0,
@@ -463,11 +436,5 @@
       10
     ]
   ],
-  "errors": [
-    {
-      "text": "Mera phone kharab ho gaya hai, kal naya number bhejunga. Chinta mat karna.",
-      "true": "general",
-      "pred": "impersonation_advance"
-    }
-  ]
+  "errors": []
 }

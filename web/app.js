@@ -6,7 +6,7 @@ const ICONS = {
   grid: '<path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/>', shield: '<path d="M10 2l6 2.5v5c0 4-2.6 6.6-6 8-3.4-1.4-6-4-6-8v-5z"/><path d="M7.5 10l2 2 3.5-4"/>',
   clock: '<circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/>', users: '<circle cx="7.5" cy="7" r="3"/><path d="M2 16c.5-3 3-4.5 5.5-4.5S12.5 13 13 16M13 4.5a3 3 0 010 5.5M15 12c1.8.5 2.8 2 3 4"/>',
   book: '<path d="M4 3.5h8a2 2 0 012 2V17H6a2 2 0 01-2-2zM4 15.5a2 2 0 012-2h8"/>', phone: '<path d="M5 3h3l1.5 4-2 1.5a9 9 0 004 4L13 10.5 17 12v3a2 2 0 01-2 2A12 12 0 013 5a2 2 0 012-2z"/>',
-  chart: '<path d="M3 17h14M5 14V9M10 14V4M15 14v-6"/>', gear: '<circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/>',
+  chart: '<path d="M3 17h14M5 14V9M10 14V4M15 14v-6"/>', target: '<circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="3.5"/>', sos: '<circle cx="10" cy="10" r="7.5"/><path d="M10 5.5v6M10 14.2v.3"/>', gear: '<circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/>',
 };
 $$(".ico").forEach(e => e.innerHTML = `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[e.dataset.i]}</svg>`);
 $("#logo").innerHTML = LOGO + `<span>Kagaz Saathi</span>`; $("#tip-owl").innerHTML = mascot(46);
@@ -57,7 +57,7 @@ async function pageDashboard() {
   const msg = s.checks ? `${s.scams} of your ${s.checks} checks were scams. Every one you caught is money that stayed in your pocket.` : "Paste your first message and Kagzi will tell you if it is real.";
   const maxK = Math.max(1, ...s.kinds.map(k => k.n));
   view.innerHTML = `
-  <section class="greet"><div><h2>${greet}, ${esc(first)}.</h2><p>${esc(msg)}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn accent" href="#/check">Check a message</a><a class="btn" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)" href="#/family">Family circle</a><a class="btn" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)" href="#/learn">Scam guide</a></div></div>
+  <section class="greet"><div><h2>${greet}, ${esc(first)}.</h2><p>${esc(msg)}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn accent" href="#/check">Check a message</a><a class="btn" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)" href="#/family">Family circle</a><a class="btn" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)" href="#/learn">Scam guide</a><a class="btn" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)" href="#/recover">I already paid</a></div></div>
     <div style="display:flex;align-items:center;gap:18px"><div>${mascot(104)}</div></div></section>
   <div class="grid g4" style="margin-bottom:14px">
     ${kpi("Messages checked", s.checks, "all time", "#2f7a5f", "🔍")}${kpi("Scams caught", s.scams, "verdict: very likely scam", "#d63448", "⚠")}
@@ -67,7 +67,7 @@ async function pageDashboard() {
     <div class="card"><h3>Verdicts</h3><div class="sub">How your messages turned out</div>${s.checks ? donut(s) : '<div class="empty">No checks yet.</div>'}
       ${s.kinds.length ? `<h3 style="font-size:14px;margin-top:16px">Top scam types you saw</h3><div style="display:grid;gap:8px;margin-top:8px">${s.kinds.map(k => `<div><div style="display:flex;justify-content:space-between;font-size:13px"><span>${kindName(k.kind)}</span><b>${k.n}</b></div><div class="bar"><span style="width:${k.n / maxK * 100}%"></span></div></div>`).join("")}</div>` : ""}</div></div>
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><h3>Recent checks</h3><div class="sub">Click a row to open it</div></div><a class="btn" href="#/history">See all</a></div>
-    <table><thead><tr><th>Message</th><th>Verdict</th><th>Type</th><th>When</th></tr></thead><tbody>${list.slice(0, 5).map(c => `<tr class="click" data-id="${c.id}"><td>${esc(c.text.slice(0, 70))}${c.text.length > 70 ? "…" : ""}</td><td>${vpill(c.verdict)}</td><td>${kindName(c.kind)}</td><td class="small mute">${when(c.created_at)}</td></tr>`).join("") || '<tr><td colspan="4"><div class="empty">Nothing here yet. <a href="#/check">Check your first message →</a></div></td></tr>'}</tbody></table></div>`;
+    <div style="overflow:auto"><table><thead><tr><th>Message</th><th>Verdict</th><th>Type</th><th>When</th></tr></thead><tbody>${list.slice(0, 5).map(c => `<tr class="click" data-id="${c.id}"><td>${esc(c.text.slice(0, 70))}${c.text.length > 70 ? "…" : ""}</td><td>${vpill(c.verdict)}</td><td>${kindName(c.kind)}</td><td class="small mute">${when(c.created_at)}</td></tr>`).join("") || '<tr><td colspan="4"><div class="empty">Nothing here yet. <a href="#/check">Check your first message →</a></div></td></tr>'}</tbody></table></div></div>`;
   $$("tr.click", view).forEach(tr => tr.onclick = () => openCheck(tr.dataset.id));
 }
 
@@ -121,7 +121,9 @@ async function run() {
 function showResult(box, r, text) {
   const fam = state.family.length ? `<select id="fam" style="width:auto;padding:8px 10px">${state.family.map(f => `<option value="${f.id}">${esc(f.name)} (${esc(f.relation)})</option>`).join("")}</select><button class="btn" id="alert">♥ Alert family</button>` : `<a class="btn" href="#/family">♥ Add family to alert</a>`;
   box.innerHTML = resultHtml(r, { actions: `<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="say">🔊 Read aloud</button><button class="btn" id="copy">Copy summary</button>
-    ${r.verdict !== "genuine" ? `<button class="btn danger" id="rep">Report scam</button>` : ""}${fam}</div><div class="small mute" style="margin-top:10px">Saved to your history.</div>` });
+    ${r.verdict !== "genuine" ? `<button class="btn danger" id="rep">Report scam</button><button class="btn" id="paid">I already paid</button>` : ""}${fam}</div><div class="fb"><span class="small mute">Was this right?</span><button class="chip" data-fb="1">👍 Yes</button><button class="chip" data-fb="0">👎 No</button></div><div class="small mute saved" style="margin-top:8px">Saved to your history.</div>` });
+  $$("[data-fb]", box).forEach(b => b.onclick = async () => { try { await api("/api/check/feedback", { id: r.id, right: b.dataset.fb === "1" }); $$("[data-fb]", box).forEach(x => x.classList.toggle("on", x === b)); toast(b.dataset.fb === "1" ? "Thanks. Noted as right." : "Thanks. Noted as wrong; please verify in the official app."); } catch (e) { toast(e.message); } });
+  const paid = $("#paid", box); if (paid) paid.onclick = () => { try { sessionStorage.setItem("kz-recover", (text || "").slice(0, 600)); } catch (e) { } $("#drawer").classList.remove("open"); location.hash = "#/recover"; };
   $("#say", box).onclick = () => speak(resultText(r), r.lang);
   $("#copy", box).onclick = async () => { try { await navigator.clipboard.writeText(`Kagaz Saathi: ${r.verdict_label} (${r.kind_label}, risk ${r.risk}/100)\n${r.explanation}\n${r.steps.join("\n")}`); toast("Summary copied"); } catch (e) { toast("Could not copy on this browser."); } };
   const rep = $("#rep", box); if (rep) rep.onclick = async () => { await api("/api/check/report", { id: r.id }); window.open("https://sancharsaathi.gov.in", "_blank", "noopener"); toast("Marked as reported. If you lost money, call 1930 now."); rep.disabled = true; rep.textContent = "Reported ✓"; };
@@ -149,7 +151,7 @@ async function pageHistory() {
 async function openCheck(id) {
   const c = await api("/api/check?id=" + id); state.family = await api("/api/family");
   $("#dbody").innerHTML = `<h1 style="font-size:20px">Check #${c.id}</h1><p class="small mute">${when(c.created_at)}</p><div class="card" style="margin:12px 0"><div class="small mute">The message</div><p style="white-space:pre-wrap;margin:6px 0 0">${esc(c.text)}</p></div><div class="card" id="dres"></div>`;
-  showResult($("#dres"), Object.assign(c.result, { id: c.id }), c.text); $("#dres").querySelector(".small.mute:last-child")?.remove();
+  showResult($("#dres"), Object.assign(c.result, { id: c.id }), c.text); $("#dres").querySelector(".saved")?.remove();
   $("#drawer").classList.add("open");
 }
 
@@ -178,28 +180,32 @@ async function pageHelp() {
   view.innerHTML = `<h1>Helplines</h1><p class="lead">If money was lost, the first hour matters most. Call 1930 right away.</p><div class="card" style="max-width:760px"><div class="hl">${h.map(x => `<div class="hlc"><div><b>${esc(x.name)}</b><div class="small mute">${esc(x.note)}</div></div><div style="display:flex;gap:8px;align-items:center">${x.number ? `<a class="btn primary" href="tel:${x.number}">📞 ${x.number}</a>` : ""}${x.url ? `<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Open site</a>` : ""}</div></div>`).join("")}</div></div>`;
 }
 async function pageAccuracy() {
-  const m = await api("/api/model"); const pc = m.per_class; const hist = m.history;
+  const [m, mine] = await Promise.all([api("/api/model"), api("/api/checks")]); const pc = m.per_class; const hist = m.history;
+  const yes = mine.filter(c => c.feedback > 0).length, no = mine.filter(c => c.feedback < 0).length;
   const names = m.classes;
-  view.innerHTML = `<h1>Model accuracy</h1><p class="lead">The classifier was trained, tuned on a dev set, and scored on messages it was not trained on. The tougher tests are below.</p>
+  view.innerHTML = `<h1>Model accuracy</h1><p class="lead">The classifier was trained, tuned on a dev set, and then tested with the safety rules on messages it never saw.</p>
   <div class="grid g4" style="margin-bottom:14px">
-    <div class="card kpi"><div><div class="k">Accuracy · ${m.test_size} unseen messages</div><div class="v">${(100 * m.test_accuracy).toFixed(1)}%</div><div class="f">${names.length}-way classification</div></div></div>
-    <div class="card kpi"><div><div class="k">Scam vs genuine</div><div class="v">${(100 * m.test_scam_vs_genuine_accuracy).toFixed(1)}%</div><div class="f">verdict-level</div></div></div>
+    <div class="card kpi"><div><div class="k">Correct calls · whole checker</div><div class="v">${(100 * m.blind.after.correct_alarm).toFixed(0)}%</div><div class="f">${m.blind.after.n} frozen, unseen messages</div></div></div>
+    <div class="card kpi"><div><div class="k">Message type · model alone</div><div class="v">${(100 * m.test_accuracy).toFixed(0)}%</div><div class="f">${m.test_size} template-style messages, ${names.length} types (easier test)</div></div></div>
     <div class="card kpi"><div><div class="k">Dev set (settings)</div><div class="v">${(100 * m.dev_accuracy).toFixed(1)}%</div><div class="f">${m.dev_size} messages, used to pick epoch + alpha</div></div></div>
     <div class="card kpi"><div><div class="k">Trained on</div><div class="v">${m.train_size.toLocaleString("en-IN")}</div><div class="f">epoch ${m.best_epoch}, alpha ${m.alpha}</div></div></div></div>
   <div class="grid g2"><div class="card"><h3>Training curve</h3><div class="sub">Accuracy by epoch (train vs dev)</div>${curve(hist)}</div>
-    <div class="card"><h3>Per type (F1)</h3><div class="sub">Test set</div><div style="display:grid;gap:7px">${names.map(n => `<div><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>${kindName(n)}</span><b>${(100 * pc[n]["f1-score"]).toFixed(0)}%</b></div><div class="bar"><span style="width:${100 * pc[n]["f1-score"]}%"></span></div></div>`).join("")}</div></div></div>
+    <div class="card"><h3>Per type (F1)</h3><div class="sub">Model alone, template-style test set</div><div style="display:grid;gap:7px">${names.filter(n => pc[n].support).map(n => `<div><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>${kindName(n)}</span><b>${(100 * pc[n]["f1-score"]).toFixed(0)}%</b></div><div class="bar"><span style="width:${100 * pc[n]["f1-score"]}%"></span></div></div>`).join("")}</div></div></div>
   <div class="card" style="margin-top:14px"><h3>Confusion matrix</h3><div class="sub">Rows = truth, columns = prediction</div><div style="overflow:auto"><table class="cm"><thead><tr><th></th>${names.map(n => `<th title="${n}">${kindName(n).slice(0, 7)}</th>`).join("")}</tr></thead><tbody>${m.confusion.map((row, i) => `<tr><th style="text-align:right">${kindName(names[i]).slice(0, 12)}</th>${row.map((v, j) => `<td style="background:${v ? (i === j ? `rgba(18,147,95,${Math.min(.55, .12 + v / 25)})` : "rgba(214,52,72,.5)") : "transparent"}">${v || ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
   ${stressCard(m.stress, m.blind)}
+  <div class="card" style="margin-top:14px"><h3>Your feedback</h3><div class="sub">"Was this right?" under each result</div>${yes + no ? `<p><b>${yes}</b> marked right, <b>${no}</b> marked wrong. Wrong ones are what we study before the next training round.</p>` : '<p class="mute">No answers yet. Check a message and tell Kagzi if it got it right.</p>'}</div>
   <div class="card" style="margin-top:14px"><h3>What it got wrong</h3>${m.errors.length ? m.errors.map(e => `<p class="small"><span class="pill bad">${kindName(e.true)} → ${kindName(e.pred)}</span> ${esc(e.text)}</p>`).join("") : '<p class="mute">Nothing.</p>'}
     <p class="small mute" style="margin-top:12px"><b>Honest limits.</b> The test messages were written during this project, not collected from the public, in English, Hinglish and Hindi. Real-world messages are wilder, so expect lower accuracy on new scam styles. That is why every verdict also shows transparent rules and reasons, and Kagzi always tells you to verify in the official app.</p></div>`;
 }
 function stressCard(st, bl) {
   if (!st) return "";
-  const row = (name, x, note) => `<tr><td><b>${name}</b><div class="small mute">${note}</div></td><td class="num">${x.n}</td><td class="num">${(100 * x.scam_flagged_rate).toFixed(0)}%</td><td class="num">${(100 * x.scam_caught_as_scam_rate).toFixed(0)}%</td><td class="num">${(100 * x.genuine_clean_rate).toFixed(0)}%</td><td class="num">${(100 * x.genuine_false_scam_rate).toFixed(0)}%</td></tr>`;
-  return `<div class="card" style="margin-top:14px"><h3>Hard stress tests</h3><div class="sub">Tricky messages: real ones that sound scary, and scams in unusual wording. Whole pipeline (model + rules).</div>
-  <div style="overflow:auto"><table><thead><tr><th>Set</th><th>Msgs</th><th>Scams flagged</th><th>Scams called "scam"</th><th>Genuine left alone</th><th>Genuine called "scam"</th></tr></thead><tbody>
-  ${row("Stress set 1", st.stress, "used to find weaknesses and fix them")}${row("Stress set 2", st.stress2, "checked after each rule change")}${row("Stress set 3", st.stress3, "used to find weaknesses and fix them")}${row("Stress set 4", st.stress4, "checked after each rule change")}${bl ? row("Fresh set", { n: bl.n, scam_flagged_rate: (bl.scam_as_scam + bl.scam_as_suspicious) / (bl.n / 2), scam_caught_as_scam_rate: bl.scam_as_scam / (bl.n / 2), genuine_clean_rate: bl.genuine_as_genuine / (bl.n / 2), genuine_false_scam_rate: bl.genuine_as_scam / (bl.n / 2) }, "never used to tune anything: the fairest number here") : ""}</tbody></table></div>
-  <p class="small mute" style="margin-top:10px">"Flagged" means suspicious or scam. A real message marked "suspicious" is the cautious error; marking a real one "scam" is the costly one, and it happened once, on the fresh set (a bank asking people to update KYC at the branch).</p></div>`;
+  const pct = v => (100 * v).toFixed(0) + "%";
+  const row = (name, x, note) => `<tr><td><b>${name}</b><div class="small mute">${note}</div></td><td class="num">${x.n}</td><td class="num">${pct(x.scam_flagged_rate)}</td><td class="num">${pct(x.scam_caught_as_scam_rate)}</td><td class="num">${pct(x.genuine_clean_rate)}</td><td class="num">${pct(x.genuine_false_scam_rate)}</td></tr>`;
+  const head = `<thead><tr><th>Set</th><th>Msgs</th><th>Scams flagged</th><th>Scams called "scam"</th><th>Genuine left alone</th><th>Genuine called "scam"</th></tr></thead>`;
+  const frozen = bl && bl.after ? `<div class="card" style="margin-top:14px"><h3>Frozen set: ${pct(bl.after.correct_alarm)} correct on ${bl.after.n} messages</h3><div class="sub">Written before the last round of model work and never used to train or tune. "Correct" means a scam was flagged, or a real message was left alone.</div>
+    <div style="overflow:auto"><table>${head}<tbody>${bl.before ? row("Previous model", bl.before, pct(bl.before.correct_alarm) + " correct") : ""}${row("Current model", bl.after, pct(bl.after.correct_alarm) + " correct")}</tbody></table></div></div>` : "";
+  return `${frozen}<div class="card" style="margin-top:14px"><h3>Development stress tests</h3><div class="sub">Tricky messages we looked at while improving the rules, so treat these as practice scores.</div>
+  <div style="overflow:auto"><table>${head}<tbody>${row("Stress set 1", st.stress, "scary-sounding real messages")}${row("Stress set 2", st.stress2, "unusual scam wording")}${row("Stress set 3", st.stress3, "mixed")}${row("Stress set 4", st.stress4, "mixed")}</tbody></table></div></div>`;
 }
 function curve(h) {
   const W = 520, H = 190, pad = 34, x = i => pad + i * (W - pad - 8) / Math.max(1, h.length - 1), lo = Math.min(...h.map(p => Math.min(p.train_acc, p.dev_acc)), .9), y = v => 12 + (1 - (v - lo) / (1 - lo + 1e-9)) * (H - 44);
@@ -220,7 +226,7 @@ async function pageSettings() {
 }
 
 /* ---------- router */
-const PAGES = { dashboard: ["Dashboard", pageDashboard], check: ["Check a message", pageCheck], history: ["History", pageHistory], family: ["Family", pageFamily], learn: ["Scam guide", pageLearn], help: ["Helplines", pageHelp], accuracy: ["Model accuracy", pageAccuracy], settings: ["Settings", pageSettings] };
+const PAGES = { dashboard: ["Dashboard", pageDashboard], check: ["Check a message", pageCheck], history: ["History", pageHistory], family: ["Family", pageFamily], learn: ["Scam guide", pageLearn], help: ["Helplines", pageHelp], accuracy: ["Model accuracy", pageAccuracy], drill: ["Practice", pageDrill], recover: ["Money lost?", pageRecover], settings: ["Settings", pageSettings] };
 async function route() {
   const key = (location.hash.replace(/^#\//, "") || "dashboard").split("?")[0]; const [title, fn] = PAGES[key] || PAGES.dashboard; state.page = key;
   $("#drawer").classList.remove("open"); $("#side").classList.remove("open"); speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel();

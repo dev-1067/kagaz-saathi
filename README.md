@@ -4,6 +4,8 @@
 tells you if it is genuine, suspicious or a scam, lists the exact reasons, explains it in **English, Hindi or Marathi** with
 voice, tells you what to do next (and by when), offers one-tap reporting to **1930 / Chakshu**, and can alert a family member.
 
+**Also inside:** *Scam X-ray* (the exact words behind each reason, highlighted), *Money already gone?* (1930 first, steps by payment type and a ready complaint, nothing leaves the device), and *Practice: scam or real?* rounds for parents.
+
 Built by Team HackBots for the *Campus to Cloud Hackathon sponsored by AWS* (Techfest, IIT Bombay 2026-27).
 
 ## Run it locally (no account, no internet needed)
@@ -26,19 +28,16 @@ Open http://localhost:8030 and click **Try the live demo**, or create an account
 ## Results (all reproducible)
 | Test | Result |
 |---|---|
-| 16-way classifier, **150 messages not used for training** (10 for each of 15 types; none for the later impersonation type) | **99.3%** (149/150) |
-| Scam vs genuine on the same messages | 99.3% |
-| Hard stress set 1 (40 tricky messages), full pipeline | 100% of scams flagged, 0 real messages called "scam" (used to find weaknesses, then fixed) |
-| Hard stress set 2 (20 messages) | 100% of scams flagged (50% called "scam", 50% "suspicious"), 0 real messages called "scam" |
-| Stress sets 3 and 4 (54 messages) | 100% of scams flagged, 0 real messages called "scam"; about 92% of real ones left alone. Sets 1 to 4 were looked at while the rules were changed, so treat them as development sets |
-| **Fresh set 6 (40 messages, never used to tune anything)** | 20/20 scams flagged (15 "scam", 5 "suspicious"); 16/20 real messages left alone, 3 "suspicious", **1 wrongly called "scam"** |
-| Evasion test: safe-sounding sentences pasted onto 148 known scams | 0 become "genuine" (before the fix: up to 22) |
-| Unit + API + AWS-mock tests | 33 pass (`python -m pytest tests --ignore=tests/e2e.py`) |
-| Browser test of every page and button (Chromium) | 11 steps, 0 console errors (`python tests/e2e.py`, server running) |
+| **Frozen set 7: 100 messages (50 scam, 50 real) written before the last round of work, never trained or tuned on** | **97% correct** (previous version: 83%). 49/50 scams flagged (42 "scam", 7 "suspicious"); 48/50 real messages left alone, 2 "suspicious", **0 called "scam"** |
+| 16-way classifier alone, 150 template-style messages not used for training | 100% (an easy test: use the row above) |
+| Development sets (stress sets 1 to 4 and set 6, 154 messages), used to find and fix weaknesses | All scams flagged in stress sets 1 to 4, no real message called "scam" |
+| Evasion test: 6 safe-sounding sentences pasted onto 223 known scams (1,338 variants) | 0 become "genuine" (`python model/eval_evasion.py`) |
+| Unit + API + AWS-mock tests | 41 pass (`python -m pytest tests --ignore=tests/e2e.py`) |
+| Browser test of every page and button (Chromium) | 14 steps, 0 console errors (`python tests/e2e.py`, server running) |
 
-**Honest limits.** The 150 test messages were written by the team that built the model, in the same few languages, so real-world accuracy
-will be lower on new scam styles; the stress sets are the more realistic guide. The AWS stack passes tests against a *mock* of AWS (moto) and the
-11-step browser test passes against the **real deployment** (Lambda + DynamoDB, Sydney); Textract is blocked on Free-plan accounts, so photos are read in the browser. Hindi and Marathi text has not been reviewed by a native speaker.
+**Honest limits.** Every test message, including the frozen set, was written by the team that built the model, so real-world accuracy
+will be lower on new scam styles. The AWS stack passes tests against a *mock* of AWS (moto) and the
+browser test was run against the **real deployment** (Lambda + DynamoDB, Sydney); Textract is blocked on Free-plan accounts, so photos are read in the browser. Hindi and Marathi text has not been reviewed by a native speaker.
 Abuse protection: per-network and per-account rate limits stored in the database (SQLite / DynamoDB), 30 KB request cap. Share target: install the site to the phone home screen and share a WhatsApp message to it. A wrong verdict is possible; the app always says to verify in the official app and to call 1930 if money was lost.
 
 ## Reproduce training
@@ -47,6 +46,7 @@ python model/make_fresh_test.py   # frozen test + dev sets (written for this pro
 python model/make_data.py         # training templates -> model/data/train.jsonl
 python model/train.py             # trains, picks settings on dev only, scores the test set once, exports the model
 python model/make_stress.py ; python model/eval_stress.py
+python model/make_blind7.py ; python model/eval_blind7.py
 ```
 
 ## Deploy to AWS

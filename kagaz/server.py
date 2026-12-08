@@ -11,6 +11,7 @@ App API (need a session): POST /api/analyze · GET /api/checks, /api/check?id= �
 import argparse
 import json
 import mimetypes
+import random
 import re
 import time
 from http.cookies import SimpleCookie
@@ -21,6 +22,7 @@ from urllib.parse import parse_qs, quote, urlparse
 from . import aws
 from . import content as C
 from .analyzer import analyze
+from .drill import DRILL
 from .store import AuthError, DEMOS, Store
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +30,7 @@ WEB = ROOT / "web"
 COOKIE = "kagaz_session"
 DB = Store()
 PUBLIC = {"/api/auth/signup", "/api/auth/login", "/api/auth/demo", "/api/auth/logout", "/api/auth/me", "/api/public/analyze", "/api/public/stats",
-          "/api/samples", "/api/model"}
+          "/api/samples", "/api/model", "/api/drill"}
 
 SAMPLES = [
     {"id": "digital_arrest", "title": {"en": "Police 'digital arrest' call", "hi": "पुलिस 'डिजिटल अरेस्ट' कॉल", "mr": "पोलीस 'डिजिटल अरेस्ट' कॉल"},
@@ -152,13 +154,16 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, SAMPLES)
             if p == "/api/public/stats":
                 rep = json.loads((ROOT / "results" / "model_report.json").read_text(encoding="utf-8"))
-                return self._send(200, {"accuracy": rep["test_accuracy"], "test_size": rep["test_size"], "train_size": rep["train_size"],
-                                        "classes": len(rep["classes"]), "scam_vs_genuine": rep["test_scam_vs_genuine_accuracy"]})
+                bl = json.loads((ROOT / "results" / "blind7_report.json").read_text(encoding="utf-8"))["after"]
+                return self._send(200, {"accuracy": bl["correct_alarm"], "test_size": bl["n"], "train_size": rep["train_size"], "classes": len(rep["classes"]),
+                                        "scams": bl["n"] // 2, "flagged": round(bl["scam_flagged_rate"] * bl["n"] / 2), "false_scam": bl["genuine_as_scam"]})
+            if p == "/api/drill":
+                return self._send(200, random.sample(DRILL, 8))
             if p == "/api/model":
                 rep = json.loads((ROOT / "results" / "model_report.json").read_text(encoding="utf-8"))
                 sp = ROOT / "results" / "stress_report.json"
                 rep["stress"] = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else None
-                bp = ROOT / "results" / "blind6_report.json"
+                bp = ROOT / "results" / "blind7_report.json"
                 rep["blind"] = json.loads(bp.read_text(encoding="utf-8")) if bp.exists() else None
                 return self._send(200, rep)
             if p == "/api/learn":
@@ -232,6 +237,10 @@ class H(BaseHTTPRequestHandler):
                     return self._send(502, {"error": "Could not read that photo right now. Please paste the text instead.", "detail": type(e).__name__})
             if p == "/api/check/delete":
                 n = DB.delete_check(u["id"], int(b.get("id", 0) or 0))
+                return self._send(200 if n else 404, {"ok": bool(n)})
+            if p == "/api/check/feedback":
+                v = 1 if b.get("right") else -1
+                n = DB.set_feedback(u["id"], int(b.get("id", 0) or 0), v)
                 return self._send(200 if n else 404, {"ok": bool(n)})
             if p == "/api/check/report":
                 n = DB.mark_reported(u["id"], int(b.get("id", 0) or 0))

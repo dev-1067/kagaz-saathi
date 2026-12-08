@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 
 from . import content as C
 from .notice_model import TacticModel
+from .xray import xray
 
 _MODEL = None
 
@@ -46,7 +47,7 @@ THREAT = ("arrest", "warrant", "blocked", "block", "suspend", "freeze", "frozen"
 SECRECY = ("do not tell", "tell no one", "do not inform", "don't tell", "kisi ko mat", "किसी को न", "do not disconnect", "stay on", "stay online",
            "keep this confidential", "not inform", "mat bata", "mat batai")
 REMOTE = ("anydesk", "teamviewer", "quicksupport", "screen share", "share the screen", "share your screen", "install the app", "install this app",
-          "download the support app", "download the app", ".apk", "allow contacts", "contacts access", "skype", "video call")
+          "download the support app", "download the app", ".apk", " apk ", "apk file", "allow contacts", "contacts access", "skype")
 TOO_GOOD = ("won", "winner", "lottery", "lucky draw", "congratulations", "prize", "gift", "cashback", "bonus", "refund of", "refund is", "eligible for a refund",
             "guaranteed", "double your money", "sure profit", "risk free", "free recharge", "badhai", "बधाई", "लॉटरी", "इनाम", "रिफंड", "मुनाफा", "earn rs", "earn ")
 
@@ -70,7 +71,13 @@ def _warns(text):
 
 
 def _money_request(text):
-    return bool(MONEY_ASK.search(text))
+    return bool(MONEY_ASK.search(text) or MOVE_MONEY.search(text))
+
+
+# "move your balance to the safe account": no bank or agency ever asks for this
+MOVE_MONEY = re.compile(r"(?i)\b(move|shift|transfer)\b[^.\n]{0,30}\b(balance|savings|money|funds)\b[^.\n]{0,40}\b(account|wallet)\b")
+# something the reader is told to do with a link: dangerous when the link only looks like a real brand
+LINK_ACTION = re.compile(r"(?i)\b(update|verify|pay|enter|confirm|claim|login|log in|click|submit|fill|renew|activate)\b")
 
 
 def extract(text):
@@ -122,17 +129,43 @@ def judge_link(url):
 SENTENCE = re.compile(r"(?<=[.!?।])\s+|\n+")
 
 
+FOOTER = re.compile(r"(system|auto|computer)[- ]generated|do not reply|no[- ]reply", re.I)   # official-looking sign-off, free to copy
+
+
 def without_reassurance(text):
     """The message minus sentences that only sound safe ("do not share this OTP", "visit our official website")."""
-    keep = [x for x in SENTENCE.split(text) if x.strip() and not _warns(x) and not OFFICIAL_CHANNEL.search(x)]
+    keep = [x for x in SENTENCE.split(text) if x.strip() and not _warns(x) and not OFFICIAL_CHANNEL.search(x) and not FOOTER.search(x)]
     return " ".join(keep).strip()
 
 
+def _xray_rules(text):
+    """Which words, patterns and extracted facts stand behind each warning sign."""
+    facts = extract(text)
+    links = {k: [u for u in facts["urls"] if judge_link(u) == k] for k in ("short", "lookalike", "official")}
+    return {
+        "asks_secret": [("words", ASK_SECRET)], "asks_money": [("words", ASK_MONEY), ("regex", [MONEY_RE])],
+        "pay_first": [("regex", [PAY_FIRST, MOVE_MONEY])], "urgency": [("words", URGENCY)], "threat": [("words", THREAT)],
+        "secrecy": [("words", SECRECY)], "remote_app": [("words", REMOTE)], "too_good": [("words", TOO_GOOD)],
+        "short_link": [("exact", links["short"])], "fake_domain": [("exact", links["lookalike"])],
+        "personal_number": [("regex", [PHONE_RE])], "no_share": [("words", DONT_SHARE)], "official_link": [("exact", links["official"])],
+        "official_channel": [("regex", [OFFICIAL_CHANNEL])],
+    }
+
+
 def analyze(text, lang="en"):
+    """The verdict plus the X-ray of the message."""
+    res = _verdict(text, lang)
+    clean = (text or "").strip()[:4000]
+    res["xray"] = xray(clean, res["signals"], _xray_rules(clean))
+    res["signal_names"] = {s: r for s, r in zip(res["signals"], res["reasons"])}
+    return res
+
+
+def _verdict(text, lang="en"):
     """Full verdict. A scammer can paste a safe-sounding sentence into any message, so such sentences may never turn a
     risky message into a 'genuine' one: the rest of the message is judged on its own as well."""
     res = _analyze(text, lang)
-    if res["verdict"] == "genuine" and (set(res["signals"]) & {"no_share", "official_channel"}):
+    if res["verdict"] == "genuine" and (set(res["signals"]) & {"no_share", "official_channel"} or FOOTER.search(text or "")):
         rest = without_reassurance((text or "").strip()[:4000])
         if rest:
             other = _analyze(rest, lang)
@@ -164,7 +197,7 @@ def _analyze(text, lang="en"):
     dont = _warns(text)
     if _has(text, ASK_SECRET) and not dont and (_has(text, REQUEST_VERBS) or (_has(text, SECRET_PHRASES) and not facts["otp"])):
         sig["asks_secret"] = True
-    if PAY_FIRST.search(text) and not dont:
+    if (PAY_FIRST.search(text) or MOVE_MONEY.search(text)) and not dont:
         sig["pay_first"] = True
     if _has(text, ASK_MONEY) and (top in C.SCAM or facts["amounts"]) and not (top in ("bank_alert", "bill_reminder", "govt_notice") and not links):
         sig["asks_money"] = top in C.SCAM or p_scam > 0.3
@@ -199,7 +232,7 @@ def _analyze(text, lang="en"):
                "fake_domain": 0.40, "personal_number": 0.12, "too_good": 0.15, "pay_first": 0.40}
     rule = min(1.0, sum(weights[k] for k in sig))
     score = max(p_scam, min(1.0, 0.55 * p_scam + 0.75 * rule)) if sig else p_scam * 0.9
-    hard = bool(sig.get("asks_secret") and top not in ("otp_notice", "bank_alert")) or bool(sig.get("fake_domain") and sig.get("urgency")) \
+    hard = bool(sig.get("asks_secret") and top not in ("otp_notice", "bank_alert")) or bool(sig.get("fake_domain") and (sig.get("urgency") or sig.get("threat") or sig.get("asks_money") or LINK_ACTION.search(text))) \
         or bool(sig.get("secrecy") and (sig.get("threat") or sig.get("asks_money"))) or bool(sig.get("remote_app") and top in C.SCAM)
     safe_channel = "official_channel" in good
     if top in C.SCAM and probs[top] >= 0.6 and not (safe_channel and set(sig) <= {"threat", "urgency"}):

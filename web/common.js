@@ -58,21 +58,44 @@ function speak(text, lang) {
 }
 function resultText(r) { return `${r.verdict_label}. ${r.kind_label}. ${r.explanation} ${r.steps.join(" ")}`; }
 
+/* headings around a result, in the same language as the verdict */
+const UIL = {
+  en: { xray: "Scam X-ray", tap: "Tap a highlight to see why", why: "Why we think so", todo: "What to do", found: "Found in the message", risk: "risk", conf: "model confidence" },
+  hi: { xray: "स्कैम एक्स-रे", tap: "वजह देखने के लिए रंगे शब्द दबाएँ", why: "हमें ऐसा क्यों लगता है", todo: "अब क्या करें", found: "संदेश में क्या मिला", risk: "जोखिम", conf: "मॉडल का भरोसा" },
+  mr: { xray: "स्कॅम एक्स-रे", tap: "कारण पाहण्यासाठी रंगवलेले शब्द दाबा", why: "आम्हाला असे का वाटते", todo: "आता काय करावे", found: "संदेशात काय सापडले", risk: "धोका", conf: "मॉडेलची खात्री" }
+};
+const uiLang = r => UIL[r.lang] || UIL.en;
+
+/* Scam X-ray: the message itself, with the exact words behind each reason highlighted */
+function xrayHtml(r) {
+  if (!r.xray || !r.xray.some(p => p.s)) return "";
+  const order = r.signals, good = ["no_share", "official_link", "official_channel"];
+  const body = r.xray.map(p => p.s ? `<mark class="xm ${good.includes(p.s) ? "good" : ""}" data-s="${p.s}" tabindex="0" title="${esc(r.signal_names[p.s] || "")}">${esc(p.t)}<sup>${order.indexOf(p.s) + 1}</sup></mark>` : esc(p.t)).join("");
+  return `<div class="xray"><div class="xh"><b>${uiLang(r).xray}</b><span class="small mute">${uiLang(r).tap}</span></div><p class="xbody">${body}</p></div>`;
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest(".xm, .reasons li[data-s]"); if (!m) return;
+  const box = m.closest(".result");
+  box.querySelectorAll(".on[data-s]").forEach(x => x.classList.remove("on"));
+  box.querySelectorAll(`[data-s="${m.dataset.s}"]`).forEach(x => x.classList.add("on"));
+});
+
 /* shared result card, used by the landing demo and the app */
 function resultHtml(r, { actions = "" } = {}) {
   const v = VT[r.verdict];
   const ring = `style="--p:${r.risk};--c:${v.color}"`;
-  const reasons = r.signals.map((s, i) => `<li class="${s === "no_share" || s === "official_link" ? "good" : ""}">${esc(r.reasons[i])}</li>`).join("");
+  const reasons = r.signals.map((s, i) => `<li data-s="${s}" data-n="${i + 1}" class="${s === "no_share" || s === "official_link" || s === "official_channel" ? "good" : ""}">${esc(r.reasons[i])}</li>`).join("");
   const links = r.facts.links.map(l => `<div class="fact"><b>${l.judgement === "official" ? "✓ Official" : l.judgement === "short" ? "⚠ Shortened" : l.judgement === "lookalike" ? "⚠ Look-alike" : "Unknown"}</b><br>${esc(l.url)}</div>`).join("");
   const phones = r.facts.phones.map(p => `<div class="fact"><b>Phone</b><br>${esc(p)}</div>`).join("");
   const amounts = r.facts.amounts.slice(0, 3).map(a => `<div class="fact"><b>Amount</b><br>${inr(a)}</div>`).join("");
   const dates = r.facts.dates.slice(0, 2).map(d => `<div class="fact"><b>Date</b><br>${esc(d)}</div>`).join("");
   return `<div class="result">
-    <div class="verdict-big ${r.verdict}"><div class="vhead"><div class="ring" ${ring}><div style="text-align:center"><b>${r.risk}</b><small>risk</small></div></div>
-      <div><div class="vtitle">${v.icon} ${esc(r.verdict_label)}</div><div class="small mute">${esc(r.kind_label)} · model confidence ${Math.round(r.confidence * 100)}%</div></div></div></div>
+    <div class="verdict-big ${r.verdict}"><div class="vhead"><div class="ring" ${ring}><div style="text-align:center"><b>${r.risk}</b><small>${uiLang(r).risk}</small></div></div>
+      <div><div class="vtitle">${v.icon} ${esc(r.verdict_label)}</div><div class="small mute">${esc(r.kind_label)} · ${uiLang(r).conf} ${Math.round(r.confidence * 100)}%</div></div></div></div>
     <p style="margin:6px 0 10px">${esc(r.explanation)}</p>
-    ${reasons ? `<h3 style="font-size:14px;margin-top:12px">Why we think so</h3><ul class="reasons">${reasons}</ul>` : ""}
-    <h3 style="font-size:14px;margin-top:12px">What to do</h3><ol class="steps2">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
-    ${links || phones || amounts || dates ? `<h3 style="font-size:14px;margin-top:12px">Found in the message</h3><div class="facts">${links}${phones}${amounts}${dates}</div>` : ""}
+    ${xrayHtml(r)}
+    ${reasons ? `<h3 style="font-size:14px;margin-top:12px">${uiLang(r).why}</h3><ul class="reasons">${reasons}</ul>` : ""}
+    <h3 style="font-size:14px;margin-top:12px">${uiLang(r).todo}</h3><ol class="steps2">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+    ${links || phones || amounts || dates ? `<h3 style="font-size:14px;margin-top:12px">${uiLang(r).found}</h3><div class="facts">${links}${phones}${amounts}${dates}</div>` : ""}
     ${actions}</div>`;
 }

@@ -10,6 +10,8 @@ import json
 import random
 from pathlib import Path
 
+from data_extra import EXTRA, NAMES, PLACES
+
 R = random.Random(2027)
 BANKS = ["SBI", "HDFC Bank", "ICICI Bank", "Axis Bank", "PNB", "Bank of Baroda", "Kotak", "Canara Bank", "Union Bank", "IDFC First"]
 APPS = ["Paytm", "PhonePe", "Google Pay", "BHIM", "Amazon Pay", "YONO", "mobikwik"]
@@ -26,7 +28,7 @@ PHONES = ["98XXXXXX21", "70XXXXXX45", "99XXXXXX08", "88XXXXXX90", "+91 90XXXXXX1
 
 def amt(lo=100, hi=90000):
     v = R.choice([R.randint(lo // 50, hi // 50) * 50, R.randint(2, 99) * 1000, R.randint(1, 20) * 10000])
-    return R.choice([f"Rs {v:,}", f"Rs. {v}", f"INR {v:,}", f"₹{v:,}", f"Rs {v} only"])
+    return R.choice([f"Rs {v:,}", f"Rs. {v}", f"INR {v:,}", f"₹{v:,}", f"Rs {v} only", f"{v:,}"])
 
 
 def date():
@@ -42,7 +44,7 @@ def s(t):
                     co=R.choice(COMPANIES), cour=R.choice(COURIERS), util=R.choice(UTIL), dis=R.choice(DISCOMS), ph=R.choice(PHONES),
                     a=amt(), small=amt(100, 3000), big=amt(10000, 90000), d=date(), ac=acct(), n=R.randint(100000, 999999),
                     hrs=R.choice(["1 hour", "2 hours", "24 hours", "today", "tonight", "30 minutes"]),
-                    ref=R.randint(10 ** 9, 10 ** 10 - 1))
+                    ref=R.randint(10 ** 9, 10 ** 10 - 1), name=R.choice(NAMES), place=R.choice(PLACES))
 
 
 T = {
@@ -276,7 +278,8 @@ def typo(t):
 def main():
     rows, seen = [], set()
     for label, tpls in T.items():
-        for i in range(560):
+        tpls = tpls + EXTRA.get(label, [])
+        for i in range(900):
             text = typo((R.choice(OPEN) + s(tpls[i % len(tpls)]) + R.choice(CLOSE)).strip())
             if text.lower() not in seen:
                 seen.add(text.lower())

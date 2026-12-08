@@ -89,6 +89,8 @@ class Store:
         self.c.execute("PRAGMA foreign_keys = ON")
         with LOCK:
             self.c.executescript(SCHEMA)
+            if "feedback" not in [r["name"] for r in self.c.execute("PRAGMA table_info(checks)")]:
+                self.c.execute("ALTER TABLE checks ADD COLUMN feedback INTEGER NOT NULL DEFAULT 0")
             self.c.commit()
 
     # ---- abuse limits (shared by every server process, survives restarts)
@@ -183,7 +185,7 @@ class Store:
         return cur.lastrowid
 
     def checks(self, uid, limit=200):
-        rows = self.c.execute("SELECT id,text,verdict,kind,risk,lang,created_at,reported FROM checks WHERE user_id=? ORDER BY created_at DESC LIMIT ?",
+        rows = self.c.execute("SELECT id,text,verdict,kind,risk,lang,created_at,reported,feedback FROM checks WHERE user_id=? ORDER BY created_at DESC LIMIT ?",
                               (uid, limit)).fetchall()
         return [dict(r) for r in rows]
 
@@ -194,6 +196,13 @@ class Store:
         d = dict(r)
         d["result"] = json.loads(d["result"])
         return d
+
+    def set_feedback(self, uid, cid, value):
+        """+1 the verdict was right, -1 it was wrong."""
+        with LOCK:
+            n = self.c.execute("UPDATE checks SET feedback=? WHERE id=? AND user_id=?", (1 if value > 0 else -1, cid, uid)).rowcount
+            self.c.commit()
+        return n
 
     def delete_check(self, uid, cid):
         with LOCK:

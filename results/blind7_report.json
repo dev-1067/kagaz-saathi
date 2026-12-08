@@ -1,0 +1,239 @@
+{
+ "before": {
+  "n": 100,
+  "scam_as_scam": 35,
+  "scam_as_suspicious": 14,
+  "scam_as_genuine": 1,
+  "genuine_as_scam": 2,
+  "genuine_as_suspicious": 14,
+  "genuine_as_genuine": 34,
+  "correct_alarm": 0.83,
+  "scam_flagged_rate": 0.98,
+  "scam_caught_as_scam_rate": 0.7,
+  "genuine_clean_rate": 0.68,
+  "genuine_false_scam_rate": 0.04,
+  "misses": [
+   [
+    "scam",
+    "suspicious",
+    "I am DCP Kulkarni from Cyber Cell. Your bank account was used for terror funding. Keep your camera on and do not speak to anyone at home."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "Hello, your son has been detained by police. Transfer 40,000 immediately to settle the matter before an FIR is filed."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "Galti se aapke number par 2000 bhej diye, please wapas bhej do, bahut zaroorat hai."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "Mubarak ho, aapko Tata Safari inaam mein mili hai. Registration ke 12,500 jama karein."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "प्रधानमंत्री योजना के तहत 15,000 रुपये मिलेंगे। अपना बैंक खाता और आधार नंबर इस लिंक पर भरें: yojana-labh.online"
+   ],
+   [
+    "scam",
+    "suspicious",
+    "पापा मेरा एक्सीडेंट हो गया है, यह दोस्त का नंबर है। तुरंत 25,000 भेज दीजिए।"
+   ],
+   [
+    "scam",
+    "suspicious",
+    "तुम्हाला 10 लाखांची लॉटरी लागली आहे. रक्कम मिळवण्यासाठी 5,000 रुपये प्रोसेसिंग फी पाठवा."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "तुमची वीज आज रात्री तोडली जाईल. ताबडतोब 9821456780 या क्रमांकावर संपर्क करा."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "मी पोलीस अधिकारी बोलत आहे. तुमच्या नावावर गुन्हा दाखल आहे. कोणालाही सांगू नका आणि व्हिडिओ कॉलवर रहा."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "घरबसल्या दररोज पैसे कमवा. फक्त 800 रुपये भरून नोंदणी करा."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "तुमच्या फोनवर आलेला OTP मला सांगा, तुमचा रिफंड जमा करायचा आहे."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "आई, माझा फोन हरवला आहे. या नंबरवर लगेच 15,000 रुपये पाठव."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "Final reminder: traffic challan of Rs 500 unpaid. Pay at echallan-parivahan.vip or your licence will be suspended."
+   ],
+   [
+    "scam",
+    "genuine",
+    "Sell your old 5 rupee coin for 7 lakh. Pay 2,100 registration to our buyer."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "Your child's school admission seat is confirmed only if you transfer 30,000 within one hour to this personal account."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "Your internship interview is scheduled on Friday 10 am at our Andheri office. No fee is charged at any stage."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "Congratulations! You scored 86 percent in the mid term exam. Report cards will be given on Monday."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "Mummy, main hostel pahunch gaya hoon. Raat ko call karta hoon."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "Doodh wale ka is mahine ka 1,350 hua hai, jab ghar aao tab de dena."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "Beta, dawai time par le lena aur khana mat chhodna."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "आपके खाते में 18,500 रुपये पेंशन जमा हो गई है।"
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "कल स्कूल में अभिभावक बैठक है, सुबह 10 बजे आएं।"
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "ओटीपी 448201 है। इसे किसी के साथ साझा न करें।"
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "बैंक कभी भी आपसे फोन पर पिन या ओटीपी नहीं मांगता। सावधान रहें।"
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "तुमच्या खात्यात 22,000 रुपये पगार जमा झाला आहे."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "तुमचे पार्सल आज दुपारी पोहोचेल."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "डॉक्टरांची अपॉइंटमेंट उद्या सकाळी 11 वाजता आहे."
+   ],
+   [
+    "genuine",
+    "scam",
+    "Police advisory: no officer will arrest you on a video call. Report such calls to 1930."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "Hi, it's Priya from class. This is my new number, save it."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "Electricity supply will be disconnected for unpaid dues after 15 days. Pay at the MSEDCL office or official app."
+   ],
+   [
+    "genuine",
+    "scam",
+    "Courier: customs duty of Rs 320 is payable on your international order. Pay on delivery to the courier agent after checking the receipt."
+   ]
+  ]
+ },
+ "after": {
+  "n": 100,
+  "scam_as_scam": 42,
+  "scam_as_suspicious": 7,
+  "scam_as_genuine": 1,
+  "genuine_as_scam": 0,
+  "genuine_as_suspicious": 2,
+  "genuine_as_genuine": 48,
+  "correct_alarm": 0.97,
+  "scam_flagged_rate": 0.98,
+  "scam_caught_as_scam_rate": 0.84,
+  "genuine_clean_rate": 0.96,
+  "genuine_false_scam_rate": 0.0,
+  "misses": [
+   [
+    "scam",
+    "suspicious",
+    "I am DCP Kulkarni from Cyber Cell. Your bank account was used for terror funding. Keep your camera on and do not speak to anyone at home."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "Hello, your son has been detained by police. Transfer 40,000 immediately to settle the matter before an FIR is filed."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "Galti se aapke number par 2000 bhej diye, please wapas bhej do, bahut zaroorat hai."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "मैं पुलिस मुख्यालय से बोल रहा हूँ। आप डिजिटल अरेस्ट में हैं, फोन मत काटिए और किसी को मत बताइए।"
+   ],
+   [
+    "scam",
+    "suspicious",
+    "पापा मेरा एक्सीडेंट हो गया है, यह दोस्त का नंबर है। तुरंत 25,000 भेज दीजिए।"
+   ],
+   [
+    "scam",
+    "suspicious",
+    "आई, माझा फोन हरवला आहे. या नंबरवर लगेच 15,000 रुपये पाठव."
+   ],
+   [
+    "scam",
+    "genuine",
+    "Final reminder: traffic challan of Rs 500 unpaid. Pay at echallan-parivahan.vip or your licence will be suspended."
+   ],
+   [
+    "scam",
+    "suspicious",
+    "Your child's school admission seat is confirmed only if you transfer 30,000 within one hour to this personal account."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "Your internship interview is scheduled on Friday 10 am at our Andheri office. No fee is charged at any stage."
+   ],
+   [
+    "genuine",
+    "suspicious",
+    "Electricity supply will be disconnected for unpaid dues after 15 days. Pay at the MSEDCL office or official app."
+   ]
+  ]
+ }
+}

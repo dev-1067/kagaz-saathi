@@ -138,7 +138,7 @@ class DynamoStore:
 
     def checks(self, uid, limit=200):
         items = self._query(f"USER#{uid}", "CHECK#", reverse=True, limit=limit)
-        return [{k: i[k] for k in ("id", "text", "verdict", "kind", "risk", "lang", "created_at", "reported")} for i in items]
+        return [dict({k: i[k] for k in ("id", "text", "verdict", "kind", "risk", "lang", "created_at", "reported")}, feedback=i.get("feedback", 0)) for i in items]
 
     def check(self, uid, cid):
         r = self.t.get_item(Key={"pk": f"USER#{uid}", "sk": f"CHECK#{int(cid):012d}"}).get("Item")
@@ -147,6 +147,14 @@ class DynamoStore:
         d = _py(r)
         d["result"] = json.loads(d["result"])
         return d
+
+    def set_feedback(self, uid, cid, value):
+        try:
+            self.t.update_item(Key={"pk": f"USER#{uid}", "sk": f"CHECK#{int(cid):012d}"}, UpdateExpression="SET feedback=:v",
+                               ConditionExpression="attribute_exists(pk)", ExpressionAttributeValues={":v": 1 if value > 0 else -1})
+            return 1
+        except ClientError:
+            return 0
 
     def delete_check(self, uid, cid):
         try:

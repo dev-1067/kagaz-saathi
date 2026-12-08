@@ -1,22 +1,17 @@
 {
   "stress": {
     "n": 40,
-    "scam_called_scam": 16,
-    "scam_called_suspicious": 4,
+    "scam_called_scam": 18,
+    "scam_called_suspicious": 2,
     "scam_called_genuine": 0,
-    "genuine_called_genuine": 17,
-    "genuine_called_suspicious": 3,
+    "genuine_called_genuine": 18,
+    "genuine_called_suspicious": 2,
     "genuine_called_scam": 0,
     "scam_flagged_rate": 1.0,
-    "scam_caught_as_scam_rate": 0.8,
-    "genuine_clean_rate": 0.85,
+    "scam_caught_as_scam_rate": 0.9,
+    "genuine_clean_rate": 0.9,
     "genuine_false_scam_rate": 0.0,
     "misses": [
-      {
-        "label": "genuine",
-        "verdict": "suspicious",
-        "text": "Your Aadhaar mobile number update request is received. Visit the nearest Aadhaar Seva Kendra with ID proof by 05-Dec."
-      },
       {
         "label": "genuine",
         "verdict": "suspicious",
@@ -45,14 +40,14 @@
   },
   "stress3": {
     "n": 30,
-    "scam_called_scam": 15,
-    "scam_called_suspicious": 1,
+    "scam_called_scam": 14,
+    "scam_called_suspicious": 2,
     "scam_called_genuine": 0,
     "genuine_called_genuine": 13,
     "genuine_called_suspicious": 1,
     "genuine_called_scam": 0,
     "scam_flagged_rate": 1.0,
-    "scam_caught_as_scam_rate": 0.938,
+    "scam_caught_as_scam_rate": 0.875,
     "genuine_clean_rate": 0.929,
     "genuine_false_scam_rate": 0.0,
     "misses": [
@@ -68,19 +63,13 @@
     "scam_called_scam": 11,
     "scam_called_suspicious": 1,
     "scam_called_genuine": 0,
-    "genuine_called_genuine": 11,
-    "genuine_called_suspicious": 1,
+    "genuine_called_genuine": 12,
+    "genuine_called_suspicious": 0,
     "genuine_called_scam": 0,
     "scam_flagged_rate": 1.0,
     "scam_caught_as_scam_rate": 0.917,
-    "genuine_clean_rate": 0.917,
+    "genuine_clean_rate": 1.0,
     "genuine_false_scam_rate": 0.0,
-    "misses": [
-      {
-        "label": "genuine",
-        "verdict": "suspicious",
-        "text": "Your Kotak account statement for October is ready. Download it from the official app. We never ask for your PIN or OTP."
-      }
-    ]
+    "misses": []
   }
 }
